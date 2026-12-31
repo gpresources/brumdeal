@@ -951,9 +951,12 @@ function renderHostTV() {
         return `
           <div class="relative flex flex-col items-center">
             <div class="mini-card ${full ? 'ring-2 ring-amber-400' : ''}">
-              <div class="cg-${col} h-3 w-full"></div>
-              <div class="px-0.5 text-[7px] font-black text-center leading-tight text-slate-900 truncate">${topCard.name}</div>
-              <div class="text-[7px] font-bold text-center text-slate-600 pb-0.5">${arr.length}/${SET_SIZES[col]} ${b.house?'🏠':''}${b.hotel?'🏨':''}</div>
+              <div class="cg-${col} px-1 py-1 min-h-[26px] w-full flex items-center justify-center text-center text-[6.5px] font-black leading-tight uppercase">${topCard.name}</div>
+              <div class="flex-1 flex flex-col items-center justify-center px-0.5">
+                <div class="text-[8px] font-black text-slate-800">${arr.length}/${SET_SIZES[col]}</div>
+                <div class="text-[7px] text-slate-500 font-bold">${full ? 'FULL SET' : 'Cards'}</div>
+                <div class="text-[8px]">${b.house?'🏠':''}${b.hotel?'🏨':''}</div>
+              </div>
             </div>
           </div>
         `;
@@ -1121,12 +1124,18 @@ function renderCardEl(card) {
   div.className = 'w-28 h-40 shrink-0 rounded-2xl overflow-hidden card-shadow card-interactive cursor-pointer flex flex-col justify-between bg-slate-900 border border-white/20';
 
   if (card.type === 'property') {
+    const rentTable = RENT_TABLES[card.color];
+    const rentHtml = rentTable.map((r, i) => `<div class="flex justify-between"><span>${i + 1}${i + 1 === SET_SIZES[card.color] ? ' (Full)' : ''}</span><span>£${r}M</span></div>`).join('');
+    div.className = 'w-28 h-40 shrink-0 rounded-2xl overflow-hidden card-shadow card-interactive cursor-pointer flex flex-col justify-between bg-white border-2 border-slate-300 text-slate-900';
     div.innerHTML = `
-      <div class="cg-${card.color} h-7 w-full flex items-center justify-center font-black text-[9px] uppercase tracking-wider">${COLOR_LABELS[card.color]}</div>
-      <div class="p-2 text-center font-black text-white text-xs leading-snug">${card.name}</div>
-      <div class="px-2 pb-2 flex justify-between items-center text-[10px] text-emerald-300 font-bold">
-        <span>Set: ${SET_SIZES[card.color]}</span>
-        <span class="bg-black/60 px-1.5 py-0.5 rounded text-amber-300">£${card.value}M</span>
+      <div class="cg-${card.color} px-1.5 py-2 min-h-[42px] w-full flex items-center justify-center text-center font-black text-[10px] leading-tight uppercase tracking-tight">${card.name}</div>
+      <div class="px-2.5 py-1 flex-1 flex flex-col justify-center text-[9px] font-bold text-slate-700 space-y-0.5">
+        <div class="text-[8px] uppercase text-slate-400 font-black text-center mb-0.5">Rent</div>
+        ${rentHtml}
+      </div>
+      <div class="px-2 pb-1.5 pt-1 border-t border-slate-200 flex justify-between items-center text-[9px] font-black">
+        <span class="text-slate-500">Set: ${SET_SIZES[card.color]}</span>
+        <span class="bg-slate-900 px-1.5 py-0.5 rounded text-amber-300">£${card.value}M</span>
       </div>
     `;
   } else if (card.type === 'wild') {
